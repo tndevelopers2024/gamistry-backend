@@ -29,18 +29,21 @@ app.get('*', (req, res) => {
 });
 
 // ─── Start ───────────────────────────────────────────────────────────────────
+// ─── Start ───────────────────────────────────────────────────────────────────
+// Connect to MongoDB (Mongoose handles buffering, so we can connect asynchronously)
 mongoose
     .connect(MONGODB_URI)
-    .then(() => {
-        console.log('✅ MongoDB connected:', MONGODB_URI);
-        app.listen(PORT, () => {
-            console.log(`✅ Server running at http://localhost:${PORT}`);
-            console.log(`🏥 Admin portal:    http://localhost:${PORT}`);
-            console.log(`📱 Mobile API:      http://localhost:${PORT}/api/themes`);
-            console.log(`🔔 Push notify:     POST http://localhost:${PORT}/api/notify`);
-        });
-    })
-    .catch(err => {
-        console.error('❌ MongoDB connection error:', err.message);
-        process.exit(1);
+    .then(() => console.log('✅ MongoDB connected'))
+    .catch(err => console.error('❌ MongoDB connection error:', err.message));
+
+// Export app for Vercel (Serverless)
+module.exports = app;
+
+// Start server ONLY if running locally (not imported as module)
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`✅ Server running at http://localhost:${PORT}`);
+        console.log(`🏥 Admin portal:    http://localhost:${PORT}`);
+        console.log(`📱 Mobile API:      http://localhost:${PORT}/api/themes`);
     });
+}
