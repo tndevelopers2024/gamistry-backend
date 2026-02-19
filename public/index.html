@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dr Game — Admin Portal</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        :root {
+            --primary: #1a237e;
+            --primary-light: #3949ab;
+            --accent: #00bcd4;
+            --danger: #e53935;
+            --success: #43a047;
+            --bg: #f0f4ff;
+        }
+
+        body { background: var(--bg); font-family: 'Segoe UI', sans-serif; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 240px; min-height: 100vh;
+            background: var(--primary);
+            color: #fff; position: fixed; top: 0; left: 0;
+            display: flex; flex-direction: column;
+        }
+        .sidebar-brand {
+            padding: 24px 20px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .sidebar-brand h5 { margin: 0; font-weight: 800; letter-spacing: 1px; font-size: 1.1rem; }
+        .sidebar-brand small { opacity: .6; font-size: .75rem; }
+        .sidebar-nav { padding: 16px 0; flex: 1; }
+        .sidebar-nav a {
+            display: flex; align-items: center; gap: 10px;
+            color: rgba(255,255,255,.75);
+            padding: 10px 20px; text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all .2s;
+        }
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            color: #fff; background: rgba(255,255,255,.1);
+            border-left-color: var(--accent);
+        }
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255,255,255,.15);
+            font-size: .75rem; opacity: .5;
+        }
+
+        /* ── Main ── */
+        .main { margin-left: 240px; padding: 32px; }
+
+        /* ── Stats ── */
+        .stat-card {
+            background: #fff; border-radius: 12px;
+            padding: 20px 24px; box-shadow: 0 2px 8px rgba(0,0,0,.07);
+        }
+        .stat-card .val { font-size: 2rem; font-weight: 800; color: var(--primary); }
+        .stat-card .lbl { color: #888; font-size: .85rem; margin-top: 2px; }
+        .stat-card .icon { font-size: 2rem; opacity: .15; }
+
+        /* ── Theme Cards ── */
+        .theme-card {
+            background: #fff; border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.07);
+            transition: transform .15s, box-shadow .15s;
+            overflow: hidden;
+        }
+        .theme-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+        .theme-card .card-header-custom {
+            background: var(--primary); color: #fff;
+            padding: 14px 16px; display: flex; align-items: center; gap: 10px;
+        }
+        .theme-card .card-header-custom .emoji { font-size: 1.8rem; }
+        .theme-card .card-header-custom h6 { margin: 0; font-weight: 700; font-size: 1rem; }
+        .theme-card .card-header-custom .badge-pill {
+            background: rgba(255,255,255,.2);
+            color: #fff; font-size: .7rem; font-weight: 700;
+            padding: 3px 8px; border-radius: 20px; letter-spacing: .5px;
+        }
+        .theme-card .card-body { padding: 14px 16px; }
+        .word-count-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .wc-badge {
+            font-size: .75rem; padding: 4px 10px; border-radius: 20px;
+            font-weight: 600;
+        }
+        .wc-easy   { background: #e8f5e9; color: var(--success); }
+        .wc-medium { background: #fff3e0; color: #ef6c00; }
+        .wc-hard   { background: #fce4ec; color: var(--danger); }
+        .inactive-overlay { opacity: .5; }
+
+        /* ── Buttons ── */
+        .btn-primary-custom {
+            background: var(--primary); color: #fff; border: none;
+            border-radius: 8px; padding: 8px 18px; font-weight: 600;
+            cursor: pointer; transition: background .2s;
+        }
+        .btn-primary-custom:hover { background: var(--primary-light); }
+        .btn-seed {
+            background: linear-gradient(135deg, var(--accent), #0097a7);
+            color: #fff; border: none; border-radius: 8px;
+            padding: 8px 18px; font-weight: 600; cursor: pointer;
+        }
+
+        /* ── Modal ── */
+        .modal-header { background: var(--primary); color: #fff; border-radius: 12px 12px 0 0; }
+        .modal-header .btn-close { filter: invert(1); }
+        .modal-content { border-radius: 12px; border: none; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+        .modal-title { font-weight: 700; }
+        .diff-tab { background: none; border: none; padding: 8px 16px; cursor: pointer; font-weight: 600; border-bottom: 2px solid transparent; color: #888; }
+        .diff-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .words-textarea { font-family: monospace; font-size: .85rem; resize: vertical; min-height: 90px; }
+
+        /* ── Search ── */
+        .search-box {
+            border-radius: 8px; border: 1.5px solid #ddd;
+            padding: 8px 14px 8px 36px; width: 100%; max-width: 280px;
+            outline: none; font-size: .9rem;
+            background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%23999' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z'/%3E%3C/svg%3E") no-repeat 12px center;
+        }
+
+        /* ── Toast ── */
+        #toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+        .toast-msg {
+            background: #fff; border-radius: 8px; padding: 12px 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,.15);
+            display: flex; align-items: center; gap: 10px; font-size: .9rem;
+            animation: slideIn .2s ease;
+        }
+        .toast-msg.success { border-left: 4px solid var(--success); }
+        .toast-msg.error   { border-left: 4px solid var(--danger); }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+        /* ── Empty state ── */
+        .empty-state { text-align: center; padding: 60px 20px; color: #aaa; }
+        .empty-state i { font-size: 3rem; display: block; margin-bottom: 12px; }
+
+        /* ── Loading ── */
+        .spinner-overlay { display: flex; align-items: center; justify-content: center; padding: 60px; }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar">
+    <div class="sidebar-brand">
+        <h5>🏥 Dr Game</h5>
+        <small>Admin Portal</small>
+    </div>
+    <div class="sidebar-nav">
+        <a href="#" class="active"><i class="bi bi-grid-3x3-gap"></i> Levels</a>
+    </div>
+    <div class="sidebar-footer">Dr Game &copy; 2025</div>
+</nav>
+
+<!-- Main Content -->
+<main class="main">
+
+    <!-- Page header -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+        <div>
+            <h4 class="mb-0 fw-bold" style="color:var(--primary)">Medical Levels</h4>
+            <small class="text-muted">Manage themes and word lists for the app</small>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <button class="btn-seed" onclick="seedData()">
+                <i class="bi bi-database-fill-add"></i> Seed Medical Data
+            </button>
+            <button class="btn-primary-custom" onclick="openAddModal()">
+                <i class="bi bi-plus-lg"></i> Add Level
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4" id="stats-row">
+        <div class="col-6 col-md-3">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div><div class="val" id="stat-total">—</div><div class="lbl">Total Levels</div></div>
+                <i class="bi bi-layers icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div><div class="val" id="stat-active">—</div><div class="lbl">Active</div></div>
+                <i class="bi bi-check-circle icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div><div class="val" id="stat-words">—</div><div class="lbl">Total Words</div></div>
+                <i class="bi bi-alphabet-uppercase icon"></i>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card d-flex justify-content-between align-items-center">
+                <div><div class="val" id="stat-inactive">—</div><div class="lbl">Inactive</div></div>
+                <i class="bi bi-eye-slash icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search + filter -->
+    <div class="d-flex align-items-center gap-3 mb-3 flex-wrap">
+        <div style="position:relative">
+            <input class="search-box" type="text" id="search-input" placeholder="Search levels…" oninput="renderThemes()" />
+        </div>
+        <div class="form-check form-switch mb-0">
+            <input class="form-check-input" type="checkbox" id="show-inactive" onchange="renderThemes()" />
+            <label class="form-check-label text-muted" for="show-inactive">Show inactive</label>
+        </div>
+    </div>
+
+    <!-- Theme Grid -->
+    <div id="themes-container"></div>
+
+</main>
+
+<!-- ─── Add / Edit Modal ─────────────────────────────────────────── -->
+<div class="modal fade" id="themeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-title">Add Level</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="theme-form" novalidate>
+                    <input type="hidden" id="edit-id-original" />
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">ID <small class="text-muted">(slug)</small></label>
+                            <input type="text" class="form-control" id="field-id" placeholder="e.g. anatomy" required />
+                            <div class="form-text">Lowercase, no spaces. Cannot change after creation.</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Title</label>
+                            <input type="text" class="form-control" id="field-title" placeholder="e.g. Anatomy" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Badge</label>
+                            <input type="text" class="form-control" id="field-badge" placeholder="BODY" maxlength="8" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Emoji</label>
+                            <input type="text" class="form-control" id="field-emoji" placeholder="🏥" maxlength="2" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Display Order</label>
+                            <input type="number" class="form-control" id="field-order" placeholder="0" min="0" />
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="field-active" checked />
+                                <label class="form-check-label fw-semibold" for="field-active">Active</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <!-- Words Tabs -->
+                    <div class="mb-2 d-flex" style="border-bottom:2px solid #eee">
+                        <button type="button" class="diff-tab active" onclick="switchTab('easy',this)">Easy</button>
+                        <button type="button" class="diff-tab" onclick="switchTab('medium',this)">Medium</button>
+                        <button type="button" class="diff-tab" onclick="switchTab('hard',this)">Hard</button>
+                    </div>
+
+                    <div id="tab-easy">
+                        <label class="form-label text-muted">Words for Easy — comma separated</label>
+                        <textarea class="form-control words-textarea" id="words-easy" placeholder="HEART, LUNG, BRAIN, BONE, VEIN, SKIN"></textarea>
+                        <div class="form-text">Min 6 words recommended (Easy uses 6×6 grid with 6 words).</div>
+                    </div>
+                    <div id="tab-medium" style="display:none">
+                        <label class="form-label text-muted">Words for Medium — comma separated</label>
+                        <textarea class="form-control words-textarea" id="words-medium" placeholder="HEART, LUNG, BRAIN, MUSCLE, NERVE, LIVER, KIDNEY, VEIN, BONE"></textarea>
+                        <div class="form-text">Min 9 words recommended (Medium uses 10×10 grid with 9 words).</div>
+                    </div>
+                    <div id="tab-hard" style="display:none">
+                        <label class="form-label text-muted">Words for Hard — comma separated</label>
+                        <textarea class="form-control words-textarea" id="words-hard" placeholder="HEART, LUNG, BRAIN, FEMUR, ARTERY, CORNEA, PELVIS, MUSCLE, NERVE, LIVER, KIDNEY, VEIN"></textarea>
+                        <div class="form-text">Min 12 words recommended (Hard uses 12×12 grid with 12 words).</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn-primary-custom" onclick="saveTheme()">
+                    <i class="bi bi-check-lg me-1"></i> Save Level
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#c62828;border-radius:12px 12px 0 0">
+                <h6 class="modal-title text-white fw-bold"><i class="bi bi-trash3 me-2"></i>Delete Level</h6>
+                <button type="button" class="btn-close" style="filter:invert(1)" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <p class="mb-1">Are you sure you want to delete</p>
+                <strong id="delete-name" class="text-danger"></strong>?
+                <p class="text-muted mt-2 mb-0" style="font-size:.8rem">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

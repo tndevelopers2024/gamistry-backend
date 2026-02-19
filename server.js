@@ -1,0 +1,46 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const path = require('path');
+
+const themesRouter = require('./routes/themes');
+const notificationsRouter = require('./routes/notifications');
+const authRouter = require('./routes/auth');
+const leaderboardRouter = require('./routes/leaderboard');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://tndevelopmentworks_db_user:347zosNJqJ7EfTSs@gamistry.losrr0u.mongodb.net/?appName=gamistry';
+
+// ─── Middleware ──────────────────────────────────────────────────────────────
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ─── Routes ──────────────────────────────────────────────────────────────────
+app.use('/api', themesRouter);
+app.use('/api', notificationsRouter);
+app.use('/api/auth', authRouter);
+app.use('/api/leaderboard', leaderboardRouter);
+
+// Serve admin portal for all non-API routes (SPA fallback)
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// ─── Start ───────────────────────────────────────────────────────────────────
+mongoose
+    .connect(MONGODB_URI)
+    .then(() => {
+        console.log('✅ MongoDB connected:', MONGODB_URI);
+        app.listen(PORT, () => {
+            console.log(`✅ Server running at http://localhost:${PORT}`);
+            console.log(`🏥 Admin portal:    http://localhost:${PORT}`);
+            console.log(`📱 Mobile API:      http://localhost:${PORT}/api/themes`);
+            console.log(`🔔 Push notify:     POST http://localhost:${PORT}/api/notify`);
+        });
+    })
+    .catch(err => {
+        console.error('❌ MongoDB connection error:', err.message);
+        process.exit(1);
+    });
