@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -10,7 +11,7 @@ const leaderboardRouter = require('./routes/leaderboard');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://tndevelopmentworks_db_user:347zosNJqJ7EfTSs@gamistry.losrr0u.mongodb.net/?appName=gamistry';
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://tndevelopmentworks_db_user:347zosNJqJ7EfTSs@gamistry.losrr0u.mongodb.net/gamistry?retryWrites=true&w=majority&appName=gamistry';
 
 // ─── Middleware ──────────────────────────────────────────────────────────────
 app.use(cors());
