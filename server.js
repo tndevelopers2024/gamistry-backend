@@ -8,6 +8,9 @@ const themesRouter = require('./routes/themes');
 const notificationsRouter = require('./routes/notifications');
 const authRouter = require('./routes/auth');
 const leaderboardRouter = require('./routes/leaderboard');
+const puzzlesRouter = require('./routes/puzzles');
+const metapadAuthRouter = require('./routes/metapad-auth');
+const metapadLeaderboardRouter = require('./routes/metapad-leaderboard');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -23,6 +26,9 @@ app.use('/api', themesRouter);
 app.use('/api', notificationsRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/leaderboard', leaderboardRouter);
+app.use('/api', puzzlesRouter);
+app.use('/api/metapad/auth', metapadAuthRouter);
+app.use('/api/metapad/leaderboard', metapadLeaderboardRouter);
 
 // Serve admin portal for all non-API routes (SPA fallback)
 app.get('*', (req, res) => {

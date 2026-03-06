@@ -48,4 +48,34 @@ router.post('/login', async (req, res) => {
     }
 });
 
+// ─── DELETE /api/auth/delete ──────────────────────────────────────────────────
+// Delete user completely including scores
+const Score = require('../models/Score'); // Needed to delete stats
+
+router.delete('/delete', async (req, res) => {
+    const { userId } = req.body;
+    if (!userId) {
+        return res.status(400).json({ error: 'userId is required' });
+    }
+
+    try {
+        // Find the user first to make sure they exist
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        // 1. Delete all their scores
+        await Score.deleteMany({ userId });
+
+        // 2. Delete the user
+        await User.findByIdAndDelete(userId);
+
+        res.status(200).json({ message: 'Account and associated data deleted successfully' });
+    } catch (err) {
+        console.error('[delete]', err.message);
+        res.status(500).json({ error: 'Error deleting account' });
+    }
+});
+
 module.exports = router;
